@@ -1,0 +1,19 @@
+diff --git a/crates/reims-ctl/src/qemu.rs b/crates/reims-ctl/src/qemu.rs
+index 4c80cfb..d0f126b 100644
+--- a/crates/reims-ctl/src/qemu.rs
++++ b/crates/reims-ctl/src/qemu.rs
+@@ -616,6 +616,14 @@ fn vmapple(vm: &Vm, ctx: &Ctx, a: &mut Vec<String>) -> Result<()> {
+ }
+ 
+ fn netdev(vm: &Vm) -> String {
++    // The Windows launcher starts the LAN relay before requesting this local backend.
++    if cfg!(windows) && std::env::var("REIMS_CTL_LAN_RELAY").as_deref() == Ok("1") {
++        return concat!(
++            "dgram,id=net0,local.type=inet,local.host=127.0.0.1,local.port=47872,",
++            "remote.type=inet,remote.host=127.0.0.1,remote.port=47871"
++        )
++        .to_string();
++    }
+     let mut n = "user,id=net0,ipv6=off".to_string();
+     if let Some(p) = vm.config.network.ssh_port {
+         n.push_str(&format!(",hostfwd=tcp:127.0.0.1:{p}-:22"));

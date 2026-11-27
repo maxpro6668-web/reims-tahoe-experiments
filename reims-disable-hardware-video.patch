@@ -1,0 +1,16 @@
+diff --git a/crates/reims-vgpu/src/graphics/video_choice.rs b/crates/reims-vgpu/src/graphics/video_choice.rs
+index 1fe8480..505772d 100644
+--- a/crates/reims-vgpu/src/graphics/video_choice.rs
++++ b/crates/reims-vgpu/src/graphics/video_choice.rs
+@@ -32,6 +32,11 @@ pub(crate) fn rt_graphics_video(
+     device: &RtDevice,
+     runtime: Arc<dyn Runtime>,
+ ) -> Option<Arc<dyn GraphicsVideo<reims_vgpu_vulkan::RtPlatform>>> {
++    #[cfg(windows)]
++    if std::env::var_os("REIMS_VGPU_DISABLE_HW_VIDEO").as_deref() == Some(std::ffi::OsStr::new("1")) {
++        log::info!("hardware video: disabled for this VM by REIMS_VGPU_DISABLE_HW_VIDEO");
++        return None;
++    }
+     #[cfg(target_os = "linux")]
+     if let Some(video) = super::nvidia::open::<reims_vgpu_vulkan::RtPlatform>(
+         device,
